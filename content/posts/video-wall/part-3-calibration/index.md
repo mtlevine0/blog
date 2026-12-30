@@ -11,8 +11,6 @@ tags: ["hardware", "python", "led", "video-wall", "reverse-engineering", "claude
 description: "Pointing a webcam at the LED wall so Claude could see the results of its own experiments, then using that loop to reverse-engineer LEDVISION's configuration protocol and calibrate every LED."
 ---
 
-<!-- TODO: photo of the setup. The webcam on its mount with the wall lit in the background. -->
-
 [Part one]({{< ref "posts/video-wall/part-1-driver" >}}) replaced the piece of LEDVISION that streams video to the wall. It left two jobs in the vendor's Windows software: configuring the receiver cards and calibrating the panels. This post covers both.
 
 Part one was slow because the cards never tell you when you got something wrong. You send a frame, then someone has to look at the wall. That someone was me. This time I pointed a USB webcam at the wall and let Claude look for itself.
@@ -86,8 +84,6 @@ python3 ledtool.py gamma 2.4               # temporary
 python3 ledtool.py timing refresh=120      # temporary
 python3 ledtool.py restore                 # back to what's stored
 ```
-
-<!-- TODO: decide where ledtool.py gets published (colorlightpy or its own repo) and link it here. Leave out backup/, which holds Colorlight's firmware. -->
 
 # Calibrating the panels
 LED panels don't match out of the box. Two panels showing the same gray can differ by a few percent, and your eye goes straight to the seam between them. Fixing that by hand means nudging numbers until the seams disappear.
