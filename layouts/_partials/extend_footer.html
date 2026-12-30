@@ -58,7 +58,8 @@
     });
 })();
 </script>
-<!-- Click-to-enlarge lightbox for post images. Vanilla JS, no dependencies.
+<!-- Click-to-enlarge lightbox for post images and Mermaid diagrams. Vanilla JS,
+     no dependencies.
      Drag to pan, pinch or scroll to zoom, double-tap to toggle zoom, tap to
      close. On small screens, fitting the screen barely enlarges an image, so it
      opens zoomed in on the tapped spot instead. -->
@@ -88,6 +89,9 @@
     // viewBox reports a tiny default (or 0 in Safari), so vectors use the
     // thumbnail's size instead.
     var nw = 1, nh = 1, vector = false;
+    // Set while a Mermaid diagram is open: its size in the SVG's own units
+    // (s = 1 draws text at its designed size) and the blob URL to free on close.
+    var diagram = null;
     var small = window.matchMedia("(max-width: 768px)");
 
     function clampScale(v) {
@@ -101,6 +105,12 @@
         maxScale = vector ? fit * 8 : Math.max(fit * 4, pixelated ? 8 : 1);
         // Fill the screen, and at least double the fitted size.
         zoomed = clampScale(Math.max(vw / nw, vh / nh, fit * 2));
+        // Diagrams can be very wide and short, so filling the screen would zoom
+        // in far too much. Aim for comfortably readable text instead.
+        if (diagram) {
+            maxScale = Math.max(fit * 4, 4);
+            zoomed = clampScale(Math.max(1.25, fit * 2));
+        }
     }
 
     function render() {
@@ -131,6 +141,10 @@
         vector = /\.svg([?#]|$)/i.test(img.src) || !img.naturalWidth;
         nw = vector ? r.width : img.naturalWidth;
         nh = vector ? r.height : img.naturalHeight;
+        if (diagram) {
+            nw = diagram.width;
+            nh = diagram.height;
+        }
         measure();
         if (small.matches && nw * fit < r.width * 1.5) {
             var fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -144,12 +158,30 @@
         render();
     }
 
+    // Snapshot an inline SVG as an image, so diagrams share the image code.
+    function snapshot(svg) {
+        var box = svg.viewBox.baseVal;
+        var copy = svg.cloneNode(true);
+        copy.setAttribute("width", box.width);
+        copy.setAttribute("height", box.height);
+        copy.style.maxWidth = "none";
+        var xml = new XMLSerializer().serializeToString(copy);
+        return {
+            width: box.width,
+            height: box.height,
+            url: URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }))
+        };
+    }
+
     function open(thumb, e) {
+        var isDiagram = thumb instanceof SVGElement;
+        diagram = isDiagram ? snapshot(thumb) : null;
+        img.classList.toggle("diagram", isDiagram);
         var style = getComputedStyle(thumb).imageRendering;
         pixelated = style !== "auto";
         img.style.imageRendering = style;
-        img.alt = thumb.alt;
-        img.src = thumb.currentSrc || thumb.src;
+        img.alt = isDiagram ? "Diagram" : thumb.alt;
+        img.src = isDiagram ? diagram.url : thumb.currentSrc || thumb.src;
         overlay.hidden = false;
         document.body.style.overflow = "hidden";
         if (img.complete && img.naturalWidth) show(thumb, e);
@@ -163,12 +195,20 @@
         overlay.hidden = true;
         img.onload = null;
         img.removeAttribute("src");
+        if (diagram) URL.revokeObjectURL(diagram.url);
+        diagram = null;
         document.body.style.overflow = "";
     }
 
     document.addEventListener("click", function (e) {
         var thumb = e.target.closest(".post-content img");
         if (thumb) open(thumb, e);
+
+        // The diagram itself, or the button extend_head.html adds below it.
+        var expand = e.target.closest(".mermaid-expand");
+        var pre = expand ? expand.previousElementSibling : e.target.closest("pre.mermaid");
+        var svg = pre && !e.target.closest("a") && pre.querySelector("svg");
+        if (svg) open(svg, e);
     });
 
     document.addEventListener("keydown", function (e) {

@@ -13,6 +13,17 @@ import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.es
 var blocks = document.querySelectorAll("pre.mermaid");
 blocks.forEach(function (el) { el.dataset.source = el.textContent; });
 
+// Opens the diagram in the lightbox (see extend_footer.html).
+function addExpandButton(block) {
+    var next = block.nextElementSibling;
+    if (next && next.classList.contains("mermaid-expand")) return;
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "mermaid-expand";
+    button.textContent = "Click to expand";
+    block.after(button);
+}
+
 // PaperMod marks the active theme with <html data-theme="dark|light">.
 // Each diagram gets a fixed id; mermaid's own ids are clock-based and can collide.
 async function render() {
@@ -21,6 +32,7 @@ async function render() {
     for (var i = 0; i < blocks.length; i++) {
         var out = await mermaid.render("mermaid-diagram-" + i, blocks[i].dataset.source);
         blocks[i].innerHTML = out.svg;
+        addExpandButton(blocks[i]);
     }
 }
 

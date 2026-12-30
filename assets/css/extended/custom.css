@@ -91,6 +91,26 @@
     background: none;
     padding: 0;
     text-align: center;
+    margin-bottom: 0;
+    cursor: zoom-in;
+}
+
+.post-content .mermaid-expand {
+    display: block;
+    margin: 0.25em auto 1.5em;
+    padding: 4px 8px;
+    color: var(--secondary);
+    font-size: 0.8em;
+    cursor: zoom-in;
+}
+
+.post-content .mermaid-expand:hover {
+    color: var(--primary);
+}
+
+/* Diagrams have a transparent background and theme-colored lines. */
+.lightbox-overlay img.diagram {
+    background: var(--theme);
 }
 
 /* Crop every cover image to the same aspect ratio (matches the LED wall
