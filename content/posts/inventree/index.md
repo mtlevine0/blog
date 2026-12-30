@@ -136,8 +136,6 @@ Most of my widgets are HTML tables rendered in Python, and the JavaScript only d
 - **Browsers kept running old JavaScript.** Even a hard refresh didn't pick up my changes. The fix was to put a hash of the contents in each script's filename.
 - **The database isn't the shelf.** InvenTree said I still had pogo pins in stock. I had none, and several orders waited until more arrived. The math in these widgets is only as good as the last stock count.
 
-![Two small black 3D-printed connectors joined by a cable, each with two gold pogo pins on its end](tracktap-pogo-pins.jpg "TrackTap uses four pogo pins per unit, two at each end.")
-
 # Keeping it up to date
 A system like this only works if every order and every part gets entered, and data entry is the first thing I'd skip on a busy day. So I handed most of it to Claude Code. InvenTree has a full REST API, and a small Python script wraps the steps I repeat: create a sales order, assign a serial number, build, ship, log a purchase.
 
